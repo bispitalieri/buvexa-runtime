@@ -29,7 +29,7 @@ for (const name of ["ffmpeg", "poppler-utils"]) {
 }
 
 for (const [name, repository] of [["magick", "ImageMagick/ImageMagick"], ["yt-dlp", "yt-dlp/yt-dlp"]]) {
-  const response = await fetch(`https://api.github.com/repos/${repository}/releases/latest`, {headers: {Accept: "application/vnd.github+json", "User-Agent": "biolaris-runtime-update-check"}});
+  const response = await fetch(`https://api.github.com/repos/${repository}/releases/latest`, {headers: {Accept: "application/vnd.github+json", "User-Agent": "buvexa-runtime-update-check"}});
   if (!response.ok) throw new Error(`Controllo release ${repository} fallito: HTTP ${response.status}`);
   const release = await response.json();
   if (!release.tag_name || release.draft || release.prerelease) throw new Error(`Release stabile non trovata per ${repository}`);

@@ -10,7 +10,7 @@ permissions:
   actions: write
 
 concurrency:
-  group: biolaris-runtime-update-check
+  group: buvexa-runtime-update-check
   cancel-in-progress: false
 
 jobs:

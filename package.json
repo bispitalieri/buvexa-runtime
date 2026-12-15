@@ -1,8 +1,8 @@
 {
-  "name": "biolaris-runtime",
+  "name": "buvexa-runtime",
   "version": "1.0.0",
   "private": false,
-  "description": "Standalone media-tool runtimes for Biolaris Media",
+  "description": "Standalone media-tool runtimes for Buvexa",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {

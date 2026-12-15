@@ -11,7 +11,7 @@ import {spawnSync} from "node:child_process";
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const binariesDir = join(projectRoot, "dist");
-const maxDownloadBytes = Number(process.env.BIOLARIS_BINARY_MAX_BYTES || 400 * 1024 * 1024);
+const maxDownloadBytes = Number(process.env.BUVEXA_BINARY_MAX_BYTES || 400 * 1024 * 1024);
 const requiredTools = ["ffmpeg", "ffprobe", "magick", "convert", "pdftoppm", "pdfunite", "yt-dlp"];
 const versionArgs = new Map([
   ["ffmpeg", ["-version"]],
@@ -114,7 +114,7 @@ function parseUnpinInfoVersion(output, preferActive = false) {
 function githubHeaders() {
   const headers = {
     Accept: "application/vnd.github+json",
-    "User-Agent": "biolaris-binary-downloader",
+    "User-Agent": "buvexa-binary-downloader",
     "X-GitHub-Api-Version": "2022-11-28",
   };
   const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
@@ -579,7 +579,7 @@ let scratch;
 
 try {
   if (!Number.isSafeInteger(maxDownloadBytes) || maxDownloadBytes <= 0) {
-    throw new Error("BIOLARIS_BINARY_MAX_BYTES deve essere un intero positivo.");
+    throw new Error("BUVEXA_BINARY_MAX_BYTES deve essere un intero positivo.");
   }
   const host = nativeTarget();
   const target = requestedTarget ?? host;

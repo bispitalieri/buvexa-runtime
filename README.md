@@ -1,6 +1,6 @@
-# biolaris-runtime
+# buvexa-runtime
 
-Standalone project for generating platform runtime assets used by Biolaris
+Standalone project for generating platform runtime assets used by Buvexa
 Media. It downloads the tools for the machine running the command, verifies
 published SHA-256 checksums, smoke-tests each executable, and writes the
 finished runtime under `dist/<rust-target-triple>/`.
@@ -71,11 +71,11 @@ their own licenses; review the licenses and codec configuration of FFmpeg,
 ImageMagick, Poppler, yt-dlp, libvips, and their dependencies before
 redistribution. The project downloader is licensed under AGPL-3.0-only.
 
-The repository's **Biolaris runtime assets** GitHub Actions workflow runs on
+The repository's **Buvexa runtime assets** GitHub Actions workflow runs on
 runtime-project changes or by manual dispatch. It builds each
 supported target on a native runner, packages the result with a SHA-256
 checksum, and publishes the assets to the `runtime-latest` prerelease. The
 main app downloader fetches and verifies the matching asset before falling
 back to individual upstream downloads when no asset has been published yet.
-Use **Actions → Biolaris runtime assets → Run workflow** to regenerate all
+Use **Actions → Buvexa runtime assets → Run workflow** to regenerate all
 platform bundles on demand.
