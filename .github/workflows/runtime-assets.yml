@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/runtime-assets.yml"
       - "scripts/**"
+      - "package.json"
       - "README.md"
       - "LICENSE"
   pull_request:
@@ -71,6 +72,7 @@ jobs:
           mkdir -p runtime-assets
           archive="buvexa-runtime-${TARGET}.tar.gz"
           tar -czf "runtime-assets/${archive}" -C dist "${TARGET}"
+          cp "dist/${TARGET}/runtime-manifest.json" "runtime-assets/${TARGET}.json"
           checksum="$(node -e 'const {createHash}=require("node:crypto"); const {readFileSync}=require("node:fs"); process.stdout.write(createHash("sha256").update(readFileSync(process.argv[1])).digest("hex"))' "runtime-assets/${archive}")"
           printf '%s  %s\n' "$checksum" "$archive" > "runtime-assets/${archive}.sha256"
 
@@ -97,6 +99,9 @@ jobs:
           pattern: buvexa-runtime-*
           path: runtime-assets
           merge-multiple: true
+
+      - name: Merge runtime version files
+        run: node scripts/runtime-versions.mjs merge runtime-assets runtime-assets/runtime-versions.json
 
       - name: Create or update runtime release
         env:
@@ -175,6 +180,7 @@ jobs:
             runtimeVersion: manifest.runtimeVersion,
             targetTriple: manifest.targetTriple,
             tools: manifest.tools,
+            binaryVersions: manifest.binaryVersions,
             omittedTools: manifest.omittedTools,
             sources: manifest.sources.filter(source => source.provider !== 'unpins/unpin'),
           });
@@ -187,10 +193,12 @@ jobs:
           if [[ "$identical" == true ]]; then
             echo "Runtime assets are unchanged; skipping publication."
           else
-            while IFS= read -r -d '' asset; do
+            for asset in runtime-assets/*.tar.gz runtime-assets/*.tar.gz.sha256; do
               gh release upload runtime-latest "$asset" --clobber
-            done < <(find runtime-assets -type f -print0)
+            done
           fi
+
+          gh release upload runtime-latest runtime-assets/runtime-versions.json --clobber
 
           git fetch origin "$GITHUB_REF_NAME"
           remote_sha="$(git rev-parse "origin/$GITHUB_REF_NAME")"

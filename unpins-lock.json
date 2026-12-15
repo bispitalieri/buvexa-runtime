@@ -7,7 +7,9 @@
   "github": {
     "magick": "unknown",
     "yt-dlp": "unknown",
-    "magickMacAsset": "unknown"
+    "magickMacAsset": "unknown",
+    "vips": "unknown",
+    "vipsAsset": "unknown"
   },
   "pendingBuild": false
 }

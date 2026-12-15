@@ -6,6 +6,7 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
-    "binaries:download": "node scripts/download-binaries.mjs"
+    "binaries:download": "node scripts/download-binaries.mjs",
+    "test": "node --test scripts/*.test.mjs"
   }
 }

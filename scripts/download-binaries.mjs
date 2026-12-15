@@ -510,6 +510,7 @@ async function copyVipsRuntime(sourceRoot, prefix, binDir) {
 async function smokeCheck(prefix, tools) {
   const binDir = join(prefix, "bin");
   const env = {...process.env};
+  const binaryVersions = {};
   env.PATH = [binDir, env.PATH].filter(Boolean).join(process.platform === "win32" ? ";" : ":");
   if (process.platform === "linux") env.APPIMAGE_EXTRACT_AND_RUN = "1";
   if (process.platform === "linux") env.LD_LIBRARY_PATH = [join(prefix, "lib"), join(prefix, "lib64"), env.LD_LIBRARY_PATH].filter(Boolean).join(":");
@@ -527,11 +528,15 @@ async function smokeCheck(prefix, tools) {
     if (!metadata?.isFile() || metadata.size === 0) throw new Error("Manca il binario " + executable + ".");
     if (process.platform !== "win32") await chmod(executable, 0o755);
     try {
-      run(executable, versionArgs.get(tool), {env, timeout: 30_000});
+      const output = run(executable, versionArgs.get(tool), {env, timeout: 30_000, includeStderr: true});
+      const version = output.split(/\r?\n/).map((line) => line.trim()).find(Boolean);
+      if (!version) throw new Error("Il comando versione non ha restituito output.");
+      binaryVersions[tool] = version;
     } catch (error) {
       throw new Error("Il binario " + tool + " non si avvia dal bundle: " + error.message);
     }
   }
+  return binaryVersions;
 }
 
 async function verifyExisting(prefix, target) {
@@ -539,12 +544,14 @@ async function verifyExisting(prefix, target) {
     const manifest = JSON.parse(await readFile(join(prefix, "runtime-manifest.json"), "utf8"));
     const expected = [...requiredTools, ...(target.startsWith("x86_64-pc-windows") ? ["vips"] : [])];
     if (manifest.schemaVersion !== 2 || manifest.targetTriple !== target || !/^1\.\d+\.\d+$/.test(manifest.runtimeVersion ?? "") || !expected.every((tool) => manifest.tools.includes(tool))) return false;
+    if (!expected.every((tool) => typeof manifest.binaryVersions?.[tool] === "string" && manifest.binaryVersions[tool].length > 0)) return false;
     for (const tool of expected) {
       const file = join(prefix, "bin", tool + (process.platform === "win32" ? ".exe" : ""));
       const metadata = await stat(file);
       if (!metadata.isFile() || metadata.size === 0) return false;
     }
-    return true;
+    const actualVersions = await smokeCheck(prefix, expected);
+    return expected.every((tool) => actualVersions[tool] === manifest.binaryVersions[tool]);
   } catch {
     return false;
   }
@@ -563,9 +570,9 @@ async function installRuntime(sourceDir, target, manifest) {
   try {
     await rename(sourceDir, destination);
     const packageInfo = JSON.parse(await readFile(join(projectRoot, "package.json"), "utf8"));
-    const preparedManifest = {...manifest, runtimeVersion: packageInfo.version};
+    const binaryVersions = await smokeCheck(destination, manifest.tools);
+    const preparedManifest = {...manifest, runtimeVersion: packageInfo.version, binaryVersions};
     await writeFile(join(destination, "runtime-manifest.json"), JSON.stringify(preparedManifest, null, 2) + "\n");
-    await smokeCheck(destination, manifest.tools);
     if (hadPrevious) await rm(backup, {recursive: true, force: true});
   } catch (error) {
     await rm(destination, {recursive: true, force: true});
@@ -583,7 +590,9 @@ try {
   }
   const host = nativeTarget();
   const target = requestedTarget ?? host;
-  if (target !== host) throw new Error("Il target " + target + " non è quello del sistema host (" + host + "). Esegui il download su un runner nativo.");
+  if (target !== host) {
+    throw new Error("Il target " + target + " non è quello del sistema host (" + host + "). Esegui il download su un runner nativo.");
+  }
   assertSupportedHost();
 
   const destination = join(binariesDir, target);
@@ -622,7 +631,6 @@ try {
     sources: sourceRecords,
   };
   console.log("Verifico l'avvio dei binari scaricati...");
-  await smokeCheck(prefix, tools);
   await installRuntime(stage, target, manifest);
 
   console.log("Runtime installato: " + destination);

@@ -32,15 +32,16 @@ jobs:
         id: compare
         env:
           UNPIN_BIN: ${{ runner.temp }}/unpin
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node scripts/check-unpins.mjs
-      - name: Save updated unpins versions
+      - name: Save updated runtime version lock
         if: steps.compare.outputs.changed == 'true'
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add unpins-lock.json
-          git commit -m "chore: update unpins runtime versions"
+          git commit -m "chore: update runtime version lock"
           git push
       - name: Start asset build for all targets
         if: steps.compare.outputs.pending_build == 'true'
