@@ -1,12 +1,10 @@
 #!/usr/bin/env node
 
-import {readFile, writeFile, appendFile} from "node:fs/promises";
+import {appendFile} from "node:fs/promises";
 import {spawnSync} from "node:child_process";
 import {runtimeNeedsRebuild} from "./runtime-versions.mjs";
 
 const executable = process.env.UNPIN_BIN || "unpin";
-const lockPath = new URL("../unpins-lock.json", import.meta.url);
-const lock = JSON.parse(await readFile(lockPath, "utf8"));
 const versions = {unpins: {}, github: {}};
 
 function githubApiHeaders(accept = "application/vnd.github+json") {
@@ -53,7 +51,7 @@ for (const name of ["ffmpeg", "poppler-utils"]) {
   if (result.status !== 0) throw new Error(`unpin info ${name} non riuscito: ${(result.stderr || result.stdout).trim()}`);
   const output = result.stdout + "\n" + result.stderr;
   const version = parseUnpinInfoVersion(output);
-  if (!version) throw new Error(`Versione di ${name} non trovata nell'output di unpin info; lock lasciato invariato: ${output.trim().slice(0, 300) || "output vuoto"}`);
+  if (!version) throw new Error(`Versione di ${name} non trovata nell'output di unpin info: ${output.trim().slice(0, 300) || "output vuoto"}`);
   versions.unpins[name] = version;
 }
 
@@ -80,13 +78,6 @@ if (!dmgLink) throw new Error("DMG ImageMagick non trovato sulla pagina del dist
 versions.github.magickMacAsset = dmgLink;
 
 const published = await fetchPublishedRuntimeVersions();
-const sourceVersionsChanged = Object.entries(versions).some(([source, entries]) => Object.entries(entries).some(([name, version]) => lock[source]?.[name] !== version));
-const publishedRuntimeNeedsBuild = runtimeNeedsRebuild(published, versions);
-const pendingBuild = sourceVersionsChanged || publishedRuntimeNeedsBuild || lock.pendingBuild === true;
-const updatedLock = {schemaVersion: 1, ...versions, pendingBuild};
-const normalize = (value) => Array.isArray(value) ? value.map(normalize) : value && typeof value === "object"
-  ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, normalize(value[key])])) : value;
-const lockChanged = JSON.stringify(normalize(lock)) !== JSON.stringify(normalize(updatedLock));
-if (lockChanged) await writeFile(lockPath, JSON.stringify(updatedLock, null, 2) + "\n");
-if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `changed=${lockChanged}\npending_build=${pendingBuild}\n`);
-console.log(pendingBuild ? `Build runtime richiesta: ${sourceVersionsChanged ? "versioni upstream aggiornate" : publishedRuntimeNeedsBuild ? "la release non corrisponde alle versioni upstream" : "una build precedente è ancora pendente"}.` : "Versioni runtime pubblicate e upstream invariate.");
+const pendingBuild = runtimeNeedsRebuild(published, versions);
+if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT, `pending_build=${pendingBuild}\n`);
+console.log(pendingBuild ? "Build runtime richiesta: la release non corrisponde alle versioni upstream." : "Versioni runtime pubblicate e upstream invariate.");

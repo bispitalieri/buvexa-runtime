@@ -171,7 +171,7 @@ jobs:
             fi
             mkdir -p "existing-assets/${target}"
             tar -xzf "existing-assets/${archive}" -C "existing-assets/${target}"
-            node --input-type=module - "dist/${target}/runtime-manifest.json" "existing-assets/${target}/${target}/runtime-manifest.json" <<'NODE' || identical=false
+            node --input-type=module - "runtime-assets/${target}.json" "existing-assets/${target}/${target}/runtime-manifest.json" <<'NODE' || identical=false
           import fs from 'node:fs';
           const [currentPath, publishedPath] = process.argv.slice(2);
           const normalize = value => Array.isArray(value) ? value.map(normalize) : value && typeof value === 'object'
@@ -199,18 +199,3 @@ jobs:
           fi
 
           gh release upload runtime-latest runtime-assets/runtime-versions.json --clobber
-
-          git fetch origin "$GITHUB_REF_NAME"
-          remote_sha="$(git rev-parse "origin/$GITHUB_REF_NAME")"
-          if [[ "$remote_sha" == "$GITHUB_SHA" ]]; then
-            node -e 'const fs=require("node:fs");const p="unpins-lock.json";const lock=JSON.parse(fs.readFileSync(p));if(lock.pendingBuild){lock.pendingBuild=false;fs.writeFileSync(p,JSON.stringify(lock,null,2)+"\n")}'
-            if ! git diff --quiet -- unpins-lock.json; then
-              git config user.name github-actions[bot]
-              git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-              git add unpins-lock.json
-              git commit -m "chore: mark runtime assets published"
-              git push origin "HEAD:$GITHUB_REF_NAME"
-            fi
-          else
-            echo "Branch advanced during build; pending update remains set for retry."
-          fi

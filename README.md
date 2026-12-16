@@ -34,19 +34,19 @@ The **Check unpins updates** workflow runs weekly. It calls `unpin info` for
 `ffmpeg` and `poppler-utils`, and checks the latest GitHub release tags for
 ImageMagick (`magick`), yt-dlp, and Windows libvips. For macOS ImageMagick, it
 checks the DMG URL from the same page used by the downloader. It compares these
-upstream versions with both `unpins-lock.json` and `runtime-versions.json` in
-the `runtime-latest` release, and starts a runtime rebuild if the published
-versions are missing or out of date.
+upstream versions with the `runtime-versions.json` asset in the `runtime-latest`
+pre-release, and starts a runtime rebuild if the published versions are missing
+or out of date.
 The downloader installs the packages by name with `unpin install ffmpeg poppler-utils`
 and reads `Active:` from `unpin info`; the update workflow reads `Version:` for
 the latest catalog version.
 The check downloads only the small unpin CLI, not the runtime packages or
-binaries. A changed lock starts the workflow that downloads the updated
-packages and rebuilds all platform assets. The lock keeps a pending build flag
-until publication succeeds, so failed dispatches and builds are retried on the
-next scheduled check. Each target manifest records the version output of every
-binary; publication merges the target manifests into `runtime-versions.json`
-alongside the runtime archives. To refresh a runtime manually, run
+binaries. The `runtime-versions.json` asset from the `runtime-latest`
+pre-release is the only record used to compare published and upstream versions;
+failed dispatches and builds are detected again at the next scheduled check.
+Each target manifest records the version output of every binary; publication
+merges the target manifests into `runtime-versions.json` alongside the runtime
+archives. To refresh a runtime manually, run
 `npm run binaries:download -- --force` on its native platform.
 
 The optional `--target <rust-target-triple>` must match the host; cross-platform

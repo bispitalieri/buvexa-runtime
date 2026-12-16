@@ -76,7 +76,9 @@ export function mergeRuntimeManifests(manifests) {
 
 export function runtimeNeedsRebuild(published, latest) {
   if (published?.schemaVersion !== 1 || !published.targets || !latest?.unpins || !latest?.github) return true;
-
+  console.log(published);
+  console.log("\n");
+  console.log(latest);
   for (const target of runtimeTargets) {
     const runtime = published.targets[target];
     if (!runtime || !runtime.binaryVersions || !Array.isArray(runtime.sources) || !Array.isArray(runtime.tools) || !runtime.tools.length) return true;
