@@ -24,14 +24,14 @@ jobs:
           node-version: 24
       - name: Download unpin CLI
         run: |
-          curl -fsSL https://unpins.org/unpin-x86_64-linux -o "$RUNNER_TEMP/unpin"
+          curl -fsSL https://unpins.org/unpin-x86_64-linux -o "$RUNNER_TEMP/unpin-x86_64-linux"
           curl -fsSL https://unpins.org/unpin-x86_64-linux.sha256 -o "$RUNNER_TEMP/unpin.sha256"
           (cd "$RUNNER_TEMP" && sha256sum --check unpin.sha256)
-          chmod +x "$RUNNER_TEMP/unpin"
+          chmod +x "$RUNNER_TEMP/unpin-x86_64-linux"
       - name: Check package versions without installing binaries
         id: compare
         env:
-          UNPIN_BIN: ${{ runner.temp }}/unpin
+          UNPIN_BIN: ${{ runner.temp }}/unpin-x86_64-linux
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           node scripts/check-unpins.mjs
