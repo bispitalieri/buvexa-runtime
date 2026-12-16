@@ -9,12 +9,17 @@ const lockPath = new URL("../unpins-lock.json", import.meta.url);
 const lock = JSON.parse(await readFile(lockPath, "utf8"));
 const versions = {unpins: {}, github: {}};
 
+function githubApiHeaders(accept = "application/vnd.github+json") {
+  const headers = {Accept: accept, "User-Agent": "buvexa-runtime-update-check", "X-GitHub-Api-Version": "2022-11-28"};
+  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
+  if (token) headers.Authorization = "Bearer " + token;
+  return headers;
+}
+
 async function fetchPublishedRuntimeVersions() {
   const repository = process.env.GITHUB_REPOSITORY;
   if (!repository) throw new Error("GITHUB_REPOSITORY non impostato: impossibile leggere la release runtime-latest.");
-  const headers = {Accept: "application/vnd.github+json", "User-Agent": "buvexa-runtime-update-check", "X-GitHub-Api-Version": "2022-11-28"};
-  const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-  if (token) headers.Authorization = "Bearer " + token;
+  const headers = githubApiHeaders();
 
   const releaseResponse = await fetch(`https://api.github.com/repos/${repository}/releases/tags/runtime-latest`, {headers});
   if (releaseResponse.status === 404) return undefined;
@@ -53,7 +58,7 @@ for (const name of ["ffmpeg", "poppler-utils"]) {
 }
 
 for (const [name, repository] of [["magick", "ImageMagick/ImageMagick"], ["yt-dlp", "yt-dlp/yt-dlp"], ["vips", "libvips/build-win64-mxe"]]) {
-  const response = await fetch(`https://api.github.com/repos/${repository}/releases/latest`, {headers: {Accept: "application/vnd.github+json", "User-Agent": "buvexa-runtime-update-check"}});
+  const response = await fetch(`https://api.github.com/repos/${repository}/releases/latest`, {headers: githubApiHeaders()});
   if (!response.ok) throw new Error(`Controllo release ${repository} fallito: HTTP ${response.status}`);
   const release = await response.json();
   if (!release.tag_name || release.draft || release.prerelease) throw new Error(`Release stabile non trovata per ${repository}`);

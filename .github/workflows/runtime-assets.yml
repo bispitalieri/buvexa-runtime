@@ -6,13 +6,13 @@ on:
     paths:
       - ".github/workflows/runtime-assets.yml"
       - "scripts/**"
+      - "!scripts/check-unpins.mjs"
       - "package.json"
-      - "README.md"
-      - "LICENSE"
   pull_request:
     paths:
       - ".github/workflows/runtime-assets.yml"
       - "scripts/**"
+      - "!scripts/check-unpins.mjs"
       - "package.json"
       - "README.md"
       - "LICENSE"
