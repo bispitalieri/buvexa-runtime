@@ -5,11 +5,11 @@
     "poppler-utils": "v26.06.0-1"
   },
   "github": {
-    "magick": "unknown",
-    "yt-dlp": "unknown",
-    "magickMacAsset": "unknown",
-    "vips": "unknown",
-    "vipsAsset": "unknown"
+    "magick": "7.1.2-38",
+    "yt-dlp": "2026.12.12",
+    "vips": "v8.19.0",
+    "vipsAsset": "vips-dev-x64-web-8.19.0-static.zip",
+    "magickMacAsset": "https://mendelson.org/ImageMagick-7.1.2-11.dmg"
   },
-  "pendingBuild": false
+  "pendingBuild": true
 }
