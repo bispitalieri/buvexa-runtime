@@ -11,5 +11,5 @@
     "vipsAsset": "vips-dev-x64-web-8.19.0-static.zip",
     "magickMacAsset": "https://mendelson.org/ImageMagick-7.1.2-11.dmg"
   },
-  "pendingBuild": true
+  "pendingBuild": false
 }
